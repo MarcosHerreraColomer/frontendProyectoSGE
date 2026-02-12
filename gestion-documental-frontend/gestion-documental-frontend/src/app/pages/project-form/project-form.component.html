@@ -1,0 +1,82 @@
+<h2>{{ isEdit ? 'Editar Proyecto' : 'Nuevo Proyecto' }}</h2>
+
+<div *ngIf="errorMessage" class="error-message">{{ errorMessage }}</div>
+
+<form (ngSubmit)="save()">
+  <mat-form-field appearance="outline">
+    <mat-label>Nombre</mat-label>
+    <input matInput [(ngModel)]="project.nombre" name="nombre" required>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Código</mat-label>
+    <input matInput [(ngModel)]="project.codigo" name="codigo" required>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Tipo</mat-label>
+    <mat-select [(ngModel)]="project.tipo" name="tipo" required>
+      <mat-option value="IT">IT</mat-option>
+      <mat-option value="I_D">I+D</mat-option>
+      <mat-option value="IT_I_D">IT+I+D</mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <mat-checkbox [(ngModel)]="project.activo" name="activo">Activo</mat-checkbox>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Calificación</mat-label>
+    <mat-select [(ngModel)]="project.calificacion" name="calificacion">
+      <mat-option value="BAJA">Baja</mat-option>
+      <mat-option value="MEDIA">Media</mat-option>
+      <mat-option value="ALTA">Alta</mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <mat-checkbox [(ngModel)]="project.bajadaCalificacion" name="bajadaCalificacion">Bajada de Calificación</mat-checkbox>
+  <mat-checkbox [(ngModel)]="project.enCooperacion" name="enCooperacion">En Cooperación</mat-checkbox>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Fases</mat-label>
+    <input matInput type="number" [(ngModel)]="project.fases" name="fases">
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Fecha Inicio</mat-label>
+    <input matInput [matDatepicker]="pickerInicio" [(ngModel)]="project.fechaInicio" name="fechaInicio">
+    <mat-datepicker-toggle matSuffix [for]="pickerInicio"></mat-datepicker-toggle>
+    <mat-datepicker #pickerInicio></mat-datepicker>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Fecha Fin</mat-label>
+    <input matInput [matDatepicker]="pickerFin" [(ngModel)]="project.fechaFin" name="fechaFin">
+    <mat-datepicker-toggle matSuffix [for]="pickerFin"></mat-datepicker-toggle>
+    <mat-datepicker #pickerFin></mat-datepicker>
+  </mat-form-field>
+
+  <div class="keywords-field">
+    <mat-form-field appearance="outline">
+      <mat-label>Palabras Clave</mat-label>
+      <input matInput [(ngModel)]="newKeyword" name="newKeyword" placeholder="Escribe una palabra y pulsa Añadir o Enter"
+             (keyup.enter)="addKeyword(); $event.preventDefault()">
+    </mat-form-field>
+    <button mat-raised-button type="button" color="primary" (click)="addKeyword()">Añadir</button>
+    <div class="keywords-list" *ngIf="project.keywords && project.keywords.length > 0">
+      <span class="keyword-tag" *ngFor="let kw of project.keywords; let i = index">
+        {{ kw }}
+        <button type="button" class="keyword-remove" (click)="removeKeyword(i)" title="Quitar">×</button>
+      </span>
+    </div>
+  </div>
+
+  <div class="file" *ngIf="!isEdit">
+    <label>Documentos</label>
+    <input type="file" multiple (change)="onFileChange($event)">
+  </div>
+
+  <div class="buttons">
+    <button mat-raised-button color="primary" type="submit" [disabled]="saving">{{ saving ? 'Guardando...' : 'Guardar' }}</button>
+    <button mat-button type="button" (click)="cancel()" [disabled]="saving">Cancelar</button>
+  </div>
+</form>

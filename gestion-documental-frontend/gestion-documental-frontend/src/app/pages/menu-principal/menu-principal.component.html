@@ -1,0 +1,86 @@
+<div class="dashboard">
+  <!-- Barra superior: menú según rol -->
+  <header class="header">
+    <h1 class="app-title">SGE - Gestión Documental</h1>
+    <nav class="nav-menu">
+      <a mat-button routerLink="/menu-principal" routerLinkActive="active">Inicio</a>
+      <a *ngIf="auth.canModifyProjects()" mat-button routerLink="/project/new" routerLinkActive="active">Nuevo Proyecto</a>
+      <a mat-button routerLink="/reports" routerLinkActive="active">Informes</a>
+      <a *ngIf="auth.isAdmin()" mat-button routerLink="/audit" routerLinkActive="active">Auditoría</a>
+      <a *ngIf="auth.isAdmin()" mat-button routerLink="/users" routerLinkActive="active">Gestión de Usuarios</a>
+      <span class="spacer"></span>
+      <span class="user-role">{{ auth.getRole() }}</span>
+      <button mat-button (click)="logout()">Cerrar sesión</button>
+    </nav>
+  </header>
+
+  <!-- Buscador por palabra clave -->
+  <section class="search-section">
+    <mat-form-field appearance="outline" class="search-field">
+      <mat-label>Buscar por palabra clave (nombre, código, tipo, palabras clave)</mat-label>
+      <input matInput
+             [(ngModel)]="searchKeyword"
+             placeholder="Escriba para filtrar el listado...">
+    </mat-form-field>
+    <span class="result-count">{{ filteredProjects.length }} de {{ projects.length }} proyectos</span>
+  </section>
+
+  <!-- Listado de proyectos (filtrado) -->
+  <section class="projects-section">
+    <h2>Proyectos</h2>
+    <div class="table-wrapper">
+      <table mat-table [dataSource]="filteredProjects" class="mat-elevation-z2 projects-table">
+
+        <ng-container matColumnDef="nombre">
+          <th mat-header-cell *matHeaderCellDef>Nombre</th>
+          <td mat-cell *matCellDef="let project">{{ project.nombre }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="codigo">
+          <th mat-header-cell *matHeaderCellDef>Código</th>
+          <td mat-cell *matCellDef="let project">{{ project.codigo }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="tipo">
+          <th mat-header-cell *matHeaderCellDef>Tipo</th>
+          <td mat-cell *matCellDef="let project">{{ project.tipo }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="activo">
+          <th mat-header-cell *matHeaderCellDef>Activo</th>
+          <td mat-cell *matCellDef="let project">{{ project.activo ? 'Sí' : 'No' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="calificacion">
+          <th mat-header-cell *matHeaderCellDef>Calificación</th>
+          <td mat-cell *matCellDef="let project">{{ project.calificacion }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Acciones</th>
+          <td mat-cell *matCellDef="let project">
+            <button mat-button color="primary" (click)="viewProject(project.id)">Ver</button>
+            <button *ngIf="auth.canModifyProjects()" mat-button (click)="editProject(project.id)">Editar</button>
+            <button *ngIf="auth.canModifyProjects()" mat-button color="warn" (click)="deleteProject(project.id)">Eliminar</button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"
+            (click)="viewProject(row.id)"
+            class="clickable-row"></tr>
+
+        <tr class="mat-row no-data" *matNoDataRow>
+          <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+            <ng-container *ngIf="searchKeyword.trim(); else noProjects">
+              No hay proyectos que coincidan con "{{ searchKeyword }}".
+            </ng-container>
+            <ng-template #noProjects>
+              No hay proyectos registrados.
+            </ng-template>
+          </td>
+        </tr>
+      </table>
+    </div>
+  </section>
+</div>

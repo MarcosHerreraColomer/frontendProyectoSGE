@@ -1,0 +1,74 @@
+<div class="reports-page">
+  <header class="reports-header">
+    <h1>Informes y Estadísticas</h1>
+    <p class="subtitle">Resumen de proyectos y actividad del sistema</p>
+    <a mat-button routerLink="/menu-principal" class="back-link">← Volver al inicio</a>
+  </header>
+
+  <!-- Mensaje de error o carga -->
+  <div *ngIf="statsError" class="stats-error">{{ statsError }}</div>
+  <div *ngIf="statsLoading && !statsError" class="stats-loading">Cargando estadísticas...</div>
+
+  <ng-container *ngIf="!statsLoading && !statsError">
+    <!-- Tarjetas de resumen -->
+    <section class="stats-cards">
+      <div class="stat-card total">
+        <span class="stat-value">{{ summary.totalProjects }}</span>
+        <span class="stat-label">Total proyectos</span>
+      </div>
+      <div class="stat-card activos">
+        <span class="stat-value">{{ summary.activos }}</span>
+        <span class="stat-label">Activos</span>
+      </div>
+      <div class="stat-card inactivos">
+        <span class="stat-value">{{ summary.inactivos }}</span>
+        <span class="stat-label">Inactivos</span>
+      </div>
+      <div class="stat-card cooperacion">
+        <span class="stat-value">{{ summary.enCooperacion }}</span>
+        <span class="stat-label">En cooperación</span>
+      </div>
+    </section>
+
+    <!-- Gráficos en dos columnas -->
+    <section class="charts-grid">
+      <div class="chart-section">
+        <h2>Distribución por tipo</h2>
+        <div class="chart-card">
+          <div class="chart-wrap">
+            <canvas baseChart [data]="pieChartData" [type]="pieChartType"></canvas>
+          </div>
+        </div>
+        <div class="resumen-table" *ngIf="resumenTipo.length">
+          <table>
+            <thead>
+              <tr><th>Tipo</th><th>Cantidad</th></tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let r of resumenTipo"><td>{{ r.label }}</td><td>{{ r.valor }}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="chart-section">
+        <h2>Distribución por calificación</h2>
+        <div class="chart-card chart-card-bar">
+          <div class="chart-wrap">
+            <canvas baseChart [data]="barChartData" [type]="barChartType" [options]="barChartOptions"></canvas>
+          </div>
+        </div>
+        <div class="resumen-table" *ngIf="resumenCalificacion.length">
+          <table>
+            <thead>
+              <tr><th>Calificación</th><th>Cantidad</th></tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let r of resumenCalificacion"><td>{{ r.label }}</td><td>{{ r.valor }}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </ng-container>
+</div>

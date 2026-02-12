@@ -1,0 +1,43 @@
+<div class="audit-page">
+  <header class="audit-header">
+    <h1>Panel de Auditoría</h1>
+    <p class="subtitle">Registro de acciones sobre proyectos (crear, actualizar, eliminar)</p>
+    <a mat-button routerLink="/menu-principal" class="back-link">← Volver al inicio</a>
+  </header>
+
+  <!-- Mensaje de carga -->
+  <div *ngIf="loading" class="loading-message">Cargando registros de auditoría...</div>
+
+  <!-- Mensaje de error -->
+  <div *ngIf="auditError" class="error-message">{{ auditError }}</div>
+
+  <!-- Panel de auditoría -->
+  <section *ngIf="!loading && !auditError && isAdmin" class="audit-section">
+    <div class="audit-panel">
+      <p class="audit-desc">Registro de acciones sobre proyectos (crear, actualizar, eliminar). Solo visible para administradores.</p>
+      <div *ngIf="auditLogs.length" class="table-wrapper">
+        <table mat-table [dataSource]="auditLogs" class="audit-table mat-elevation-z1">
+          <ng-container matColumnDef="timestamp">
+            <th mat-header-cell *matHeaderCellDef>Fecha / Hora</th>
+            <td mat-cell *matCellDef="let log">{{ log.timestamp | date:'short' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="action">
+            <th mat-header-cell *matHeaderCellDef>Acción</th>
+            <td mat-cell *matCellDef="let log">{{ log.action }}</td>
+          </ng-container>
+          <ng-container matColumnDef="userId">
+            <th mat-header-cell *matHeaderCellDef>Usuario (ID)</th>
+            <td mat-cell *matCellDef="let log">{{ log.userId }}</td>
+          </ng-container>
+          <ng-container matColumnDef="details">
+            <th mat-header-cell *matHeaderCellDef>Detalles</th>
+            <td mat-cell *matCellDef="let log">{{ log.details }}</td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="auditColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: auditColumns;"></tr>
+        </table>
+      </div>
+      <p *ngIf="!auditLogs.length" class="no-logs">No hay registros de auditoría.</p>
+    </div>
+  </section>
+</div>

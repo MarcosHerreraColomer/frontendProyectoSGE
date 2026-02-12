@@ -1,0 +1,121 @@
+<div class="project-detail-container">
+  <div class="header">
+    <h1>Detalles del Proyecto</h1>
+    <button mat-raised-button (click)="goBack()">Volver a Proyectos</button>
+  </div>
+
+  <div *ngIf="loading && !project" class="loading">
+    <p>Cargando proyecto...</p>
+  </div>
+
+  <div *ngIf="error" class="error">
+    <p>{{ error }}</p>
+  </div>
+
+  <div *ngIf="project && !loading" class="project-info">
+    <mat-card class="info-card">
+      <mat-card-header>
+        <mat-card-title>{{ project.nombre }}</mat-card-title>
+        <mat-card-subtitle>Código: {{ project.codigo }}</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="info-grid">
+          <div class="info-item">
+            <strong>Tipo:</strong> {{ project.tipo }}
+          </div>
+          <div class="info-item">
+            <strong>Estado:</strong> 
+            <span [class.active]="project.activo" [class.inactive]="!project.activo">
+              {{ project.activo ? 'Activo' : 'Inactivo' }}
+            </span>
+          </div>
+          <div class="info-item">
+            <strong>Calificación:</strong> {{ project.calificacion || 'N/A' }}
+          </div>
+          <div class="info-item">
+            <strong>Fecha de Creación:</strong> {{ formatDateTime(project.fechaCreacion) }}
+          </div>
+          <div class="info-item">
+            <strong>Fecha de Inicio:</strong> {{ formatDate(project.fechaInicio) }}
+          </div>
+          <div class="info-item">
+            <strong>Fecha de Fin:</strong> {{ formatDate(project.fechaFin) }}
+          </div>
+          <div class="info-item" *ngIf="project.auditor">
+            <strong>Auditor:</strong> {{ project.auditor.username || 'N/A' }}
+          </div>
+          <div class="info-item">
+            <strong>En Cooperación:</strong> {{ project.enCooperacion ? 'Sí' : 'No' }}
+          </div>
+          <div class="info-item">
+            <strong>Fases:</strong> {{ project.fases || 0 }}
+          </div>
+          <div class="info-item" *ngIf="project.keywords && project.keywords.length > 0">
+            <strong>Palabras Clave:</strong>
+            <div class="keywords">
+              <span *ngFor="let keyword of project.keywords" class="keyword-tag">{{ keyword }}</span>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="documents-card">
+      <mat-card-header>
+        <mat-card-title>Documentos del Proyecto</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div *ngIf="auth.canModifyProjects()" class="upload-section">
+          <input 
+            type="file" 
+            #fileInput
+            multiple 
+            (change)="onFileSelected($event)"
+            style="display: none;">
+          <button 
+            mat-raised-button 
+            color="primary" 
+            (click)="fileInput.click()">
+            Seleccionar Archivos
+          </button>
+          <span *ngIf="selectedFiles.length > 0" class="selected-files">
+            {{ selectedFiles.length }} archivo(s) seleccionado(s)
+          </span>
+          <button 
+            mat-raised-button 
+            color="accent" 
+            (click)="uploadFiles()"
+            [disabled]="selectedFiles.length === 0 || loading">
+            {{ loading ? 'Subiendo...' : 'Subir Archivos' }}
+          </button>
+        </div>
+
+        <div *ngIf="documents.length === 0" class="no-documents">
+          <p>No hay documentos asociados a este proyecto.</p>
+        </div>
+
+        <mat-table [dataSource]="documents" *ngIf="documents.length > 0" class="documents-table">
+          <ng-container matColumnDef="tipo">
+            <mat-header-cell *matHeaderCellDef> Nombre del Archivo </mat-header-cell>
+            <mat-cell *matCellDef="let document"> {{ document.tipo }} </mat-cell>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <mat-header-cell *matHeaderCellDef> Acciones </mat-header-cell>
+            <mat-cell *matCellDef="let document">
+              <button 
+                mat-button 
+                color="primary" 
+                (click)="downloadDocument(document.fileId, document.tipo)">
+                Descargar
+              </button>
+            </mat-cell>
+          </ng-container>
+
+          <mat-header-row *matHeaderRowDef="['tipo', 'actions']"></mat-header-row>
+          <mat-row *matRowDef="let row; columns: ['tipo', 'actions'];"></mat-row>
+        </mat-table>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

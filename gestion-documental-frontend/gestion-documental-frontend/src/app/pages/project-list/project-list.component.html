@@ -1,0 +1,50 @@
+<div class="toolbar">
+  <mat-form-field appearance="outline" class="search">
+    <mat-label>Buscar por palabra clave</mat-label>
+    <input matInput [(ngModel)]="searchKeyword" name="searchKeyword" (keyup.enter)="search()">
+  </mat-form-field>
+
+  <button mat-stroked-button (click)="search()">Buscar</button>
+  <button *ngIf="auth.canModifyProjects()" mat-raised-button color="primary" (click)="newProject()">Nuevo Proyecto</button>
+  <button mat-button routerLink="/menu-principal">Volver</button>
+</div>
+
+<mat-table [dataSource]="projects" class="mat-elevation-z1">
+
+  <ng-container matColumnDef="nombre">
+    <mat-header-cell *matHeaderCellDef> Nombre </mat-header-cell>
+    <mat-cell *matCellDef="let project"> {{project.nombre}} </mat-cell>
+  </ng-container>
+
+  <ng-container matColumnDef="codigo">
+    <mat-header-cell *matHeaderCellDef> Código </mat-header-cell>
+    <mat-cell *matCellDef="let project"> {{project.codigo}} </mat-cell>
+  </ng-container>
+
+  <ng-container matColumnDef="tipo">
+    <mat-header-cell *matHeaderCellDef> Tipo </mat-header-cell>
+    <mat-cell *matCellDef="let project"> {{project.tipo}} </mat-cell>
+  </ng-container>
+
+  <ng-container matColumnDef="activo">
+    <mat-header-cell *matHeaderCellDef> Activo </mat-header-cell>
+    <mat-cell *matCellDef="let project"> {{project.activo ? 'Sí' : 'No'}} </mat-cell>
+  </ng-container>
+
+  <ng-container matColumnDef="calificacion">
+    <mat-header-cell *matHeaderCellDef> Calificación </mat-header-cell>
+    <mat-cell *matCellDef="let project"> {{project.calificacion}} </mat-cell>
+  </ng-container>
+
+  <ng-container matColumnDef="actions">
+    <mat-header-cell *matHeaderCellDef> Acciones </mat-header-cell>
+    <mat-cell *matCellDef="let project">
+      <button mat-button color="primary" (click)="viewProject(project.id)">Ver Detalles</button>
+      <button *ngIf="auth.canModifyProjects()" mat-button (click)="editProject(project.id)">Editar</button>
+      <button *ngIf="auth.canModifyProjects()" mat-button color="warn" (click)="deleteProject(project.id)">Eliminar</button>
+    </mat-cell>
+  </ng-container>
+
+  <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+  <mat-row *matRowDef="let row; columns: displayedColumns;" (click)="viewProject(row.id)" style="cursor: pointer;"></mat-row>
+</mat-table>
